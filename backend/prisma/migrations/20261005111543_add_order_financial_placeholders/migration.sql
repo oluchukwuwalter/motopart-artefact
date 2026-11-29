@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Order" ADD COLUMN     "discountAmount" DECIMAL(12,2) NOT NULL DEFAULT 0,
+ADD COLUMN     "handlingFee" DECIMAL(12,2) NOT NULL DEFAULT 0,
+ADD COLUMN     "vatAmount" DECIMAL(12,2) NOT NULL DEFAULT 0;

@@ -1,0 +1,6 @@
+ALTER TABLE "User"
+ADD COLUMN "otherNames" VARCHAR(255),
+ADD COLUMN "phone" VARCHAR(20),
+ADD COLUMN "dob" TIMESTAMP(3),
+ADD COLUMN "homeAddress" TEXT,
+ADD COLUMN "profileImage" VARCHAR(500);

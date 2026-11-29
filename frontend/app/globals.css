@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --color-motor-green: #006b4f;
+  --color-motor-green-dark: #004f3b;
+  --color-motor-green-soft: #eaf7f2;
+  --color-motor-orange: #ff5a0a;
+  --color-motor-orange-soft: #fff1e9;
+  --color-motor-navy: #071a3a;
+}
+
+@layer base {
+  body { background: #fff; color: #071a3a; font-family: var(--font-sans); }
+}
+
+button { cursor: pointer; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+.motor-section { width: min(1200px, calc(100% - 40px)); margin-inline: auto; }
+.motor-heading { color: #071a3a; font-weight: 800; letter-spacing: -0.025em; }
+.motor-accent { color: #ff5a0a; }
+.motor-green { color: #006b4f; }
+.motor-card { border: 1px solid #e5eaf0; border-radius: 18px; background: #fff; box-shadow: 0 8px 30px rgba(7,26,58,.06); }

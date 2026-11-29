@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+yarn.lock
+pnpm-lock.yaml
+
+# Build output
+dist/
+build/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# Testing
+coverage/
+.nyc_output/
+
+# Misc
+.cache/
+temp/
+
+/src/generated/prisma
+
+# Database backups
+*.dump
+
+# Temporary/local command output
+backup-contents.txt
+dir
+findstr
+npx
+
+# Local schema snapshots
+prisma/schema.prisma2.prisma
+prisma/schema_before_catalog_remodel.prisma

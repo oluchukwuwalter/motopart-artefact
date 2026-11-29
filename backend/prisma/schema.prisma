@@ -1,0 +1,510 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                      String    @id @default(uuid()) @db.Uuid
+  firstName               String?   @db.VarChar(255)
+  lastName                String?   @db.VarChar(255)
+  email                   String    @unique @db.VarChar(255)
+  password                String    @db.VarChar(255)
+  role                    Role      @default(BUYER)
+  otpCode                 String?   @db.VarChar(255)
+  otpCreatedAt            DateTime?
+  otpExpiresAt            DateTime?
+  emailVerified           Boolean   @default(false)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+  lga                     String?   @db.VarChar(255)
+  state                   String?   @db.VarChar(255)
+  isActive                Boolean   @default(true)
+  pendingEmail            String?   @db.VarChar(255)
+  emailChangeOtp          String?   @db.VarChar(255)
+  emailChangeOtpExpiresAt DateTime?
+  otherNames              String?   @db.VarChar(255)
+  phone                   String?   @db.VarChar(20)
+  dob                     DateTime?
+  homeAddress             String?
+  profileImage            String?   @db.VarChar(500)
+
+  shop          Shop?
+  specialOrders SpecialOrder[]
+  vendorProfile VendorProfile?
+
+  cart   Cart?
+  orders Order[]
+}
+
+model VendorProfile {
+  id              String               @id @default(uuid()) @db.Uuid
+  userId          String               @unique @db.Uuid
+  featured        Boolean              @default(false)
+  verified        Boolean              @default(false)
+  firstpost       Boolean              @default(false)
+  phone           String?              @db.VarChar(20)
+  dob             DateTime?
+  homeAddress     String?
+  state           String?              @db.VarChar(255)
+  lga             String?              @db.VarChar(255)
+  profileImage    String?              @db.VarChar(500)
+  approvalStatus  VendorApprovalStatus @default(PENDING)
+  approvedAt      DateTime?
+  approvedById    String?              @db.Uuid
+  rejectionReason String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Shop {
+  id               String        @id @default(uuid()) @db.Uuid
+  vendorId         String        @unique @db.Uuid
+  marketId         String        @db.Uuid
+  laneId           String        @db.Uuid
+  businessName     String        @db.VarChar(255)
+  shopNumber       String        @db.VarChar(50)
+  bizRegNum        String?       @db.VarChar(255)
+  bizPhone         String        @db.VarChar(20)
+  preferredContact ContactMethod
+  bizEmail         String?       @db.VarChar(255)
+  galleryImages    String[]
+
+  lane                Lane              @relation(fields: [laneId], references: [id])
+  market              Market            @relation(fields: [marketId], references: [id])
+  user                User              @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  joinedCategories    ShopCategory[]
+  joinedSubCategories ShopSubCategory[]
+  inventory           VendorInventory[]
+}
+
+model Market {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(255)
+  state       String   @db.VarChar(255)
+  address     String
+  description String?
+  status      String   @default("active") @db.VarChar(50)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  lanes Lane[]
+  shops Shop[]
+}
+
+model Lane {
+  id          String   @id @default(uuid()) @db.Uuid
+  marketId    String   @db.Uuid
+  name        String   @db.VarChar(255)
+  description String?
+  status      String   @default("active") @db.VarChar(50)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  market Market @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  shops  Shop[]
+
+  @@unique([marketId, name])
+}
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(255)
+  description String?
+  status      String   @default("active") @db.VarChar(50)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  shops         ShopCategory[]
+  subCategories SubCategory[]
+}
+
+model SubCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  categoryId  String   @db.Uuid
+  name        String   @db.VarChar(255)
+  description String?
+  status      String   @default("active") @db.VarChar(50)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  globalItems GlobalItem[]
+  shops       ShopSubCategory[]
+  category    Category          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, name])
+}
+
+model GlobalItem {
+  id            String   @id @default(uuid()) @db.Uuid
+  subCategoryId String   @db.Uuid
+  name          String   @db.VarChar(255)
+  description   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  subCategory SubCategory       @relation(fields: [subCategoryId], references: [id], onDelete: Cascade)
+  images      GlobalItemImage[]
+  vendorStock VendorInventory[]
+
+  @@unique([subCategoryId, name])
+}
+
+model GlobalItemImage {
+  id           String   @id @default(uuid()) @db.Uuid
+  globalItemId String   @db.Uuid
+  imageUrl     String   @db.VarChar(500)
+  isPrimary    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  objectKey    String   @db.VarChar(500)
+
+  globalItem GlobalItem @relation(fields: [globalItemId], references: [id], onDelete: Cascade)
+
+  @@index([globalItemId])
+}
+
+model VendorInventory {
+  id           String   @id @default(uuid()) @db.Uuid
+  shopId       String   @db.Uuid
+  globalItemId String   @db.Uuid
+  image        String   @db.VarChar(500)
+  vehicleMake  String   @db.VarChar(255)
+  vehicleModel String   @db.VarChar(255)
+  description  String?
+  price        Decimal  @db.Decimal(10, 2)
+  qtyAvailable Int      @default(1)
+  createdAt    DateTime @default(now())
+  partNumber   String?  @db.VarChar(255)
+
+  globalItem GlobalItem @relation(fields: [globalItemId], references: [id], onDelete: Cascade)
+  shop       Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+}
+
+model ShopCategory {
+  shopId     String   @db.Uuid
+  categoryId String   @db.Uuid
+  createdAt  DateTime @default(now())
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  shop     Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@id([shopId, categoryId])
+}
+
+model ShopSubCategory {
+  shopId        String   @db.Uuid
+  subCategoryId String   @db.Uuid
+  createdAt     DateTime @default(now())
+
+  shop        Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  subCategory SubCategory @relation(fields: [subCategoryId], references: [id], onDelete: Cascade)
+
+  @@id([shopId, subCategoryId])
+}
+
+model Feedback {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String   @db.VarChar(255)
+  email         String   @db.VarChar(255)
+  message       String
+  isRead        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  isPublished   Boolean  @default(false)
+  isTestimonial Boolean  @default(false)
+}
+
+model Cart {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id          String   @id @default(uuid()) @db.Uuid
+  cartId      String   @db.Uuid
+  inventoryId String   @db.Uuid
+  quantity    Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  cart      Cart            @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  inventory VendorInventory @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, inventoryId])
+  @@index([cartId])
+  @@index([inventoryId])
+}
+
+model SpecialOrder {
+  id                    String                     @id @default(uuid()) @db.Uuid
+  referenceNumber       String                     @unique @db.VarChar(50)
+  userId                String                     @db.Uuid
+  partName              String                     @db.VarChar(255)
+  partNumber            String?                    @db.VarChar(255)
+  partDescription       String
+  quantity              Int                        @default(1)
+  vehicleName           String                     @db.VarChar(255)
+  vehicleMake           String                     @db.VarChar(255)
+  vehicleModel          String                     @db.VarChar(255)
+  vehicleYear           Int
+  chassisNumber         String                     @db.VarChar(255)
+  faultDescription      String
+  status                SpecialOrderStatus         @default(PENDING)
+  paymentStatus         SpecialOrderPaymentStatus  @default(NOT_REQUIRED)
+  deliveryStatus        SpecialOrderDeliveryStatus @default(NOT_STARTED)
+  adminComment          String?
+  declineReason         String?
+  approvedAt            DateTime?
+  declinedAt            DateTime?
+  confirmedAt           DateTime?
+  completedAt           DateTime?
+  createdAt             DateTime                   @default(now())
+  updatedAt             DateTime                   @updatedAt
+  additionalInformation String?
+  paymentMethod         SpecialOrderPaymentMethod?
+
+  user          User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attachments   SpecialOrderAttachment[]
+  messages      SpecialOrderMessage[]
+  statusHistory SpecialOrderStatusHistory[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([deliveryStatus])
+  @@index([createdAt])
+  @@index([chassisNumber])
+  @@index([partNumber])
+}
+
+model SpecialOrderAttachment {
+  id             String   @id @default(uuid()) @db.Uuid
+  specialOrderId String   @db.Uuid
+  fileName       String   @db.VarChar(255)
+  fileUrl        String   @db.VarChar(1000)
+  objectKey      String?  @db.VarChar(1000)
+  mimeType       String?  @db.VarChar(100)
+  fileSize       Int?
+  createdAt      DateTime @default(now())
+
+  specialOrder SpecialOrder @relation(fields: [specialOrderId], references: [id], onDelete: Cascade)
+
+  @@unique([specialOrderId, objectKey])
+  @@index([specialOrderId])
+}
+
+model SpecialOrderMessage {
+  id             String                    @id @default(uuid()) @db.Uuid
+  specialOrderId String                    @db.Uuid
+  senderId       String?                   @db.Uuid
+  senderType     SpecialOrderMessageSender
+  message        String
+  createdAt      DateTime                  @default(now())
+
+  specialOrder SpecialOrder @relation(fields: [specialOrderId], references: [id], onDelete: Cascade)
+
+  @@index([specialOrderId])
+  @@index([createdAt])
+}
+
+model SpecialOrderStatusHistory {
+  id             String   @id @default(uuid()) @db.Uuid
+  specialOrderId String   @db.Uuid
+  statusType     String   @db.VarChar(50)
+  fromStatus     String?  @db.VarChar(50)
+  toStatus       String   @db.VarChar(50)
+  comment        String?
+  changedBy      String?  @db.Uuid
+  createdAt      DateTime @default(now())
+
+  specialOrder SpecialOrder @relation(fields: [specialOrderId], references: [id], onDelete: Cascade)
+
+  @@index([specialOrderId])
+  @@index([createdAt])
+}
+
+enum Role {
+  BUYER
+  VENDOR
+  SUPERADMIN
+  MARKETADMIN
+}
+
+enum ContactMethod {
+  WHATSAPP
+  PHONE
+  EMAIL
+}
+
+enum VendorApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum SpecialOrderStatus {
+  PENDING
+  INFORMATION_REQUIRED
+  APPROVED
+  DECLINED
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum SpecialOrderPaymentStatus {
+  NOT_REQUIRED
+  PENDING
+  PAY_ON_DELIVERY
+  PROCESSING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum SpecialOrderPaymentMethod {
+  PAY_IMMEDIATELY
+  PAY_ON_DELIVERY
+}
+
+enum SpecialOrderDeliveryStatus {
+  NOT_STARTED
+  PREPARING
+  PROCUREMENT
+  READY_FOR_DISPATCH
+  SHIPPED
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERED
+  FAILED
+  RETURNED
+}
+
+enum SpecialOrderMessageSender {
+  CUSTOMER
+  ADMIN
+  SYSTEM
+}
+
+enum RegularOrderStatus {
+  PENDING_PAYMENT
+  PAYMENT_PENDING_VERIFICATION
+  PAID
+  PROCESSING
+  READY_FOR_DELIVERY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  COMPLETED
+}
+
+enum RegularOrderPaymentStatus {
+  UNPAID
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model Order {
+  id          String @id @default(uuid()) @db.Uuid
+  orderNumber String @unique
+  userId      String @db.Uuid
+
+  status        RegularOrderStatus        @default(PENDING_PAYMENT)
+  paymentStatus RegularOrderPaymentStatus @default(UNPAID)
+
+  subtotal       Decimal @db.Decimal(12, 2)
+  deliveryFee    Decimal @default(0) @db.Decimal(12, 2)
+  handlingFee    Decimal @default(0) @db.Decimal(12, 2)
+  vatAmount      Decimal @default(0) @db.Decimal(12, 2)
+  discountAmount Decimal @default(0) @db.Decimal(12, 2)
+  totalAmount    Decimal @db.Decimal(12, 2)
+
+  deliveryName    String
+  deliveryPhone   String
+  deliveryEmail   String?
+  deliveryAddress String
+  deliveryCity    String?
+  deliveryState   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items OrderItem[]
+  payments Payment[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String  @id @default(uuid()) @db.Uuid
+  orderId     String  @db.Uuid
+  inventoryId String? @db.Uuid
+
+  productName String
+  partNumber  String?
+  vendorName  String?
+
+  unitPrice Decimal @db.Decimal(12, 2)
+  quantity  Int
+  lineTotal Decimal @db.Decimal(12, 2)
+
+  createdAt DateTime @default(now())
+
+  order     Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  inventory VendorInventory? @relation(fields: [inventoryId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([inventoryId])
+}
+
+
+enum PaymentStatus {
+  INITIATED
+  PENDING
+  SUCCESS
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+model Payment {
+  id                    String        @id @default(uuid())
+  orderId               String        @db.Uuid
+  reference             String        @unique
+  gateway               String
+  gatewayTransactionId  String?
+  amount                Decimal       @db.Decimal(12, 2)
+  currency              String        @default("NGN")
+  status                PaymentStatus @default(INITIATED)
+  failureReason         String?
+  paidAt                DateTime?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([status])
+  @@index([gateway])
+  @@index([createdAt])
+}

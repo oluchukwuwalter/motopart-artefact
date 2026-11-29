@@ -1,0 +1,119 @@
+[1mdiff --git a/src/auth/auth.service.ts b/src/auth/auth.service.ts[m
+[1mindex 41d15c4..f1ff515 100644[m
+[1m--- a/src/auth/auth.service.ts[m
+[1m+++ b/src/auth/auth.service.ts[m
+[36m@@ -965,51 +965,69 @@[m [masync updateProfile([m
+   const updatedUser = await this.prisma.user.update({[m
+     where: { id: userId },[m
+     data: {[m
+[31m-      firstName:[m
+[31m-        dto.firstName !== undefined[m
+[31m-          ? dto.firstName.trim()[m
+[31m-          : undefined,[m
+[31m-[m
+[31m-      otherNames:[m
+[31m-        dto.otherNames !== undefined[m
+[31m-          ? dto.otherNames.trim()[m
+[31m-          : undefined,[m
+[31m-[m
+[31m-      lastName:[m
+[31m-        dto.lastName !== undefined[m
+[31m-          ? dto.lastName.trim()[m
+[31m-          : undefined,[m
+[31m-[m
+[31m-      phone:[m
+[31m-        dto.phone !== undefined[m
+[31m-          ? dto.phone.trim()[m
+[31m-          : undefined,[m
+[31m-[m
+[31m-      dob:[m
+[31m-        dto.dob !== undefined[m
+[31m-          ? new Date(dto.dob)[m
+[31m-          : undefined,[m
+[31m-[m
+[31m-      homeAddress:[m
+[31m-        dto.homeAddress !== undefined[m
+[31m-          ? dto.homeAddress.trim()[m
+[31m-          : undefined,[m
+[31m-[m
+[31m-      state:[m
+[31m-        dto.state !== undefined[m
+[31m-          ? dto.state.trim()[m
+[31m-          : undefined,[m
+[31m-[m
+[31m-      lga:[m
+[31m-        dto.lga !== undefined[m
+[31m-          ? dto.lga.trim()[m
+[31m-          : undefined,[m
+[31m-[m
+[31m-      profileImage:[m
+[31m-        dto.profileImage !== undefined[m
+[31m-          ? dto.profileImage.trim()[m
+[31m-          : undefined,[m
+[31m-    },[m
+[32m+[m[32m  firstName:[m
+[32m+[m[32m    dto.firstName === undefined[m
+[32m+[m[32m      ? undefined[m
+[32m+[m[32m      : dto.firstName === null[m
+[32m+[m[32m        ? null[m
+[32m+[m[32m        : dto.firstName.trim(),[m
+[32m+[m
+[32m+[m[32m  otherNames:[m
+[32m+[m[32m    dto.otherNames === undefined[m
+[32m+[m[32m      ? undefined[m
+[32m+[m[32m      : dto.otherNames === null[m
+[32m+[m[32m        ? null[m
+[32m+[m[32m        : dto.otherNames.trim(),[m
+[32m+[m
+[32m+[m[32m  lastName:[m
+[32m+[m[32m    dto.lastName === undefined[m
+[32m+[m[32m      ? undefined[m
+[32m+[m[32m      : dto.lastName === null[m
+[32m+[m[32m        ? null[m
+[32m+[m[32m        : dto.lastName.trim(),[m
+[32m+[m
+[32m+[m[32m  phone:[m
+[32m+[m[32m    dto.phone === undefined[m
+[32m+[m[32m      ? undefined[m
+[32m+[m[32m      : dto.phone === null[m
+[32m+[m[32m        ? null[m
+[32m+[m[32m        : dto.phone.trim(),[m
+[32m+[m
+[32m+[m[32m  dob:[m
+[32m+[m[32m    dto.dob === undefined[m
+[32m+[m[32m      ? undefined[m
+[32m+[m[32m      : dto.dob === null[m
+[32m+[m[32m        ? null[m
+[32m+[m[32m        : new Date(dto.dob),[m
+[32m+[m
+[32m+[m[32m  homeAddress:[m
+[32m+[m[32m    dto.homeAddress === undefined[m
+[32m+[m[32m      ? undefined[m
+[32m+[m[32m      : dto.homeAddress === null[m
+[32m+[m[32m        ? null[m
+[32m+[m[32m        : dto.homeAddress.trim(),[m
+[32m+[m
+[32m+[m[32m  state:[m
+[32m+[m[32m    dto.state === undefined[m
+[32m+[m[32m      ? undefined[m
+[32m+[m[32m      : dto.state === null[m
+[32m+[m[32m        ? null[m
+[32m+[m[32m        : dto.state.trim(),[m
+[32m+[m
+[32m+[m[32m  lga:[m
+[32m+[m[32m    dto.lga === undefined[m
+[32m+[m[32m      ? undefined[m
+[32m+[m[32m      : dto.lga === null[m
+[32m+[m[32m        ? null[m
+[32m+[m[32m        : dto.lga.trim(),[m
+[32m+[m
+[32m+[m[32m  profileImage:[m
+[32m+[m[32m    dto.profileImage === undefined[m
+[32m+[m[32m      ? undefined[m
+[32m+[m[32m      : dto.profileImage === null[m
+[32m+[m[32m        ? null[m
+[32m+[m[32m        : dto.profileImage.trim(),[m
+[32m+[m[32m},[m
+   });[m
+ [m
+   return {[m
